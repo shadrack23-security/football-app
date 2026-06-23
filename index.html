@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Auth</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:white;
+}
+
+/* FOOTBALL */
+#ball{
+position:fixed;
+font-size:200px;
+left:50px;
+top:50px;
+user-select:none;
+pointer-events:none;
+}
+
+/* LOADING SCREEN */
+#loading{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#0f172a;
+display:none;
+justify-content:center;
+align-items:center;
+z-index:999;
+font-size:30px;
+}
+
+.loader{
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.2);}
+100%{transform:scale(1);}
+}
+
+/* CARD */
+.container{
+width:360px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(10px);
+padding:20px;
+border-radius:20px;
+z-index:10;
+}
+
+/* INPUTS */
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+/* BUTTON */
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#22c55e;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.switch{
+text-align:center;
+margin-top:10px;
+cursor:pointer;
+color:#60a5fa;
+}
+
+.hidden{display:none}
+
+.cartoon{font-size:70px;text-align:center}
+.msg{text-align:center;margin-top:10px}
+
+/* REWARD */
+.reward{
+margin-top:15px;
+padding:18px;
+border-radius:14px;
+background:#22c55e;
+cursor:pointer;
+font-weight:bold;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+<div class="loader">⚽ Loading...</div>
+</div>
+
+<div id="ball">⚽</div>
+
+<div class="container">
+
+<!-- REGISTER -->
+<div id="registerBox">
+<h2>Register</h2>
+
+<input id="ruser" placeholder="Username">
+<input id="remail" placeholder="Email">
+<input id="rpass" type="password" placeholder="Password (8+ chars)">
+
+<button onclick="register()">Register</button>
+
+<div class="switch" onclick="showLogin()">Already have account? Login</div>
+
+<div id="msg"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginBox" class="hidden">
+<h2>Login</h2>
+
+<input id="lemail" placeholder="Email">
+<input id="lpass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<div class="switch" onclick="showRegister()">Create account</div>
+
+<div id="msg2"></div>
+</div>
+
+<!-- WELCOME -->
+<div id="welcomeBox" class="hidden">
+<div class="cartoon">😄</div>
+<h2 id="welcomeText"></h2>
+
+<p style="text-align:center">
+Click the box below to win something!
+</p>
+
+<div class="reward" onclick="openYT()">
+🎁 OPEN MYSTERY BOX
+</div>
+</div>
+
+</div>
+
+<script>
+
+/* SWITCH */
+function showLogin(){
+registerBox.classList.add("hidden");
+loginBox.classList.remove("hidden");
+msg.innerHTML="";
+}
+
+function showRegister(){
+loginBox.classList.add("hidden");
+registerBox.classList.remove("hidden");
+msg2.innerHTML="";
+}
+
+/* REGISTER */
+function register(){
+
+let u=ruser.value.trim();
+let e=remail.value.trim();
+let p=rpass.value;
+
+if(p.length<8){
+msg.innerHTML=`
+<div class="cartoon">😢</div>
+<div class="msg">Password must be 8+ characters</div>`;
+return;
+}
+
+localStorage.setItem("user",u);
+localStorage.setItem("email",e);
+localStorage.setItem("pass",p);
+
+msg.innerHTML=`
+<div class="cartoon">🟢😊</div>
+<div class="msg">Account created successfully<br>Thanks for creating account</div>
+<button onclick="showLogin()">Go to Login</button>
+`;
+}
+
+/* LOGIN WITH LOADING */
+function login(){
+
+let e=lemail.value.trim();
+let p=lpass.value;
+
+if(e===localStorage.getItem("email") && p===localStorage.getItem("pass")){
+
+let username=localStorage.getItem("user");
+
+/* SHOW LOADING */
+loading.style.display="flex";
+
+/* AFTER 1.5s SHOW WELCOME */
+setTimeout(()=>{
+loading.style.display="none";
+
+registerBox.classList.add("hidden");
+loginBox.classList.add("hidden");
+welcomeBox.classList.remove("hidden");
+
+welcomeText.innerText="Welcome, " + username;
+
+},1500);
+
+}else{
+msg2.innerHTML=`
+<div class="cartoon">😢</div>
+<div class="msg">Sorry! wrong email or password</div>`;
+}
+}
+
+/* YOUTUBE */
+function openYT(){
+window.location.href=
+"https://youtube.com/shorts/L-YpksZy3Ao?si=qSDf-iCbsFPSXRrD";
+}
+
+/* FOOTBALL */
+const ball=document.getElementById("ball");
+
+let x=50,y=50,dx=0,dy=0,angle=0,active=false,timer;
+
+document.querySelectorAll("input").forEach(i=>{
+i.addEventListener("input",()=>{
+active=true;
+dx=(Math.random()*6)+3;
+dy=(Math.random()*6)+3;
+clearTimeout(timer);
+timer=setTimeout(()=>active=false,3000);
+});
+});
+
+function animate(){
+if(active){
+x+=dx;
+y+=dy;
+angle+=5;
+
+if(x<0||x>window.innerWidth-200)dx*=-1;
+if(y<0||y>window.innerHeight-200)dy*=-1;
+
+ball.style.left=x+"px";
+ball.style.top=y+"px";
+ball.style.transform=`rotate(${angle}deg)`;
+}
+requestAnimationFrame(animate);
+}
+animate();
+
+</script>
+
+</body>
+</html>
